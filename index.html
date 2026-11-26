@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solo Leveling · Habit RPG</title>
+    <!-- Tailwind & fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg: 'var(--bg)',
+                        'bg-secondary': 'var(--bg-secondary)',
+                        card: 'var(--card)',
+                        border: 'var(--border)',
+                        fg: 'var(--fg)',
+                        muted: 'var(--muted)',
+                        accent: 'var(--accent)',
+                        'accent-dim': 'var(--accent-dim)',
+                        danger: 'var(--danger)',
+                        warning: 'var(--warning)'
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <!-- Chart.js 4 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="./styles/theme.css">
+    <link rel="stylesheet" href="./styles/components.css">
+    <link rel="stylesheet" href="./styles/modals.css">
+</head>
+
+<body>
+    <div class="bg-pattern"></div>
+    <div class="grid-overlay"></div>
+
+    <!-- Clear Data FAB -->
+    <button type="button" id="btn-clear-all" class="clear-data-fab" title="Clear all data" aria-label="Clear all data">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+    </button>
+
+    <!-- Player Stats Card -->
+    <div id="player-card" class="player-card"></div>
+
+    <div class="max-w-6xl mx-auto px-4 pt-8 pb-24 md:py-12 md:pb-24">
+        <!-- HEADER -->
+        <header class="mb-10 fade-in pr-14 md:pr-0">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                <div>
+                    <p class="text-xs sm:text-sm uppercase tracking-widest mb-2" style="color: var(--accent);">Daily Progress of Shivam</p>
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">Solo Leveling ⚔️</h1>
+                </div>
+                <div class="flex flex-col md:flex-row md:flex-wrap md:items-center gap-4 w-full md:w-auto">
+                    <div class="flex items-center justify-between md:justify-end gap-4">
+                        <div class="text-left md:text-right">
+                            <p class="text-sm" style="color: var(--muted);" id="current-date"></p>
+                            <p class="text-xl sm:text-2xl font-bold font-['Space_Grotesk']" id="greeting"></p>
+                        </div>
+                        <button type="button" id="btn-add-habit" class="add-btn shrink-0">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            Add Habit
+                        </button>
+                    </div>
+
+                    <!-- Backup buttons -->
+                    <div class="grid grid-cols-3 sm:flex sm:flex-wrap gap-2">
+                        <button type="button" id="btn-save-today" class="add-btn justify-center text-xs sm:text-sm px-2 sm:px-3 py-2.5" style="background: #4a5b6b;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            <span class="truncate">Save Today</span>
+                        </button>
+
+                        <button type="button" id="btn-export-all" class="add-btn justify-center text-xs sm:text-sm px-2 sm:px-3 py-2.5" style="background: #4a5b6b;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0">
+                                <path d="M21 12v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 5 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="5" />
+                            </svg>
+                            <span class="truncate">Export All</span>
+                        </button>
+
+                        <button type="button" id="btn-import-all" class="add-btn justify-center text-xs sm:text-sm px-2 sm:px-3 py-2.5" style="background: #4a5b6b;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0">
+                                <path d="M21 12v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 14 12 9 17 14" />
+                                <line x1="12" y1="9" x2="12" y2="21" />
+                            </svg>
+                            <span class="truncate">Import All</span>
+                        </button>
+                        <input type="file" id="import-file-input" accept=".json" style="display: none;">
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- STATS ROW -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+            <div class="stat-card p-5 slide-up stagger-1" style="opacity: 0;">
+                <p class="text-xs uppercase tracking-wider mb-1" style="color: var(--muted);">Today</p>
+                <p class="text-3xl font-bold" id="today-completed">0/0</p>
+                <div class="mt-3 h-1.5 rounded-full overflow-hidden" style="background: var(--border);">
+                    <div class="h-full rounded-full transition-all duration-500"
+                        style="background: var(--accent); width: 0%;" id="today-progress"></div>
+                </div>
+            </div>
+            <div class="stat-card p-5 slide-up stagger-2" style="opacity: 0;">
+                <p class="text-xs uppercase tracking-wider mb-1" style="color: var(--muted);">Best Streak</p>
+                <p class="text-3xl font-bold" id="best-streak">0</p>
+                <p class="text-xs mt-1" style="color: var(--muted);">days</p>
+            </div>
+            <div class="stat-card p-5 slide-up stagger-3" style="opacity: 0;">
+                <p class="text-xs uppercase tracking-wider mb-1" style="color: var(--muted);">This Week</p>
+                <p class="text-3xl font-bold" id="week-completion">0%</p>
+                <p class="text-xs mt-1" style="color: var(--muted);">completion rate</p>
+            </div>
+            <div class="stat-card p-5 slide-up stagger-4" style="opacity: 0;">
+                <p class="text-xs uppercase tracking-wider mb-1" style="color: var(--muted);">Total Habits</p>
+                <p class="text-3xl font-bold" id="total-habits">0</p>
+                <p class="text-xs mt-1" style="color: var(--muted);">being tracked</p>
+            </div>
+        </div>
+
+        <!-- ACHIEVEMENTS SECTION -->
+        <div class="mb-8 slide-up">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold flex items-center gap-2">
+                    <span>🏆</span> Achievements
+                </h2>
+                <span class="text-sm text-muted" id="achievement-count">0/12 unlocked</span>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2" id="achievements-container"></div>
+        </div>
+
+        <!-- WEEKLY CHARTS SECTION -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10 slide-up" style="opacity: 0; animation-delay: 0.45s;">
+            <div class="chart-card flex flex-col items-center">
+                <h3 class="text-sm uppercase tracking-wider mb-2" style="color: var(--accent);">Today's split</h3>
+                <div class="w-full max-w-[160px] mx-auto aspect-square">
+                    <canvas id="pieChart" width="160" height="160"></canvas>
+                </div>
+                <p class="text-xs mt-2" style="color: var(--muted);">completed vs remaining</p>
+            </div>
+            <div class="chart-card flex flex-col items-center">
+                <h3 class="text-sm uppercase tracking-wider mb-2" style="color: var(--accent);">This week</h3>
+                <div class="w-full h-[130px]">
+                    <canvas id="barChart" width="200" height="130"></canvas>
+                </div>
+                <p class="text-xs mt-1" style="color: var(--muted);">completed per day</p>
+            </div>
+            <div class="chart-card flex flex-col items-center">
+                <h3 class="text-sm uppercase tracking-wider mb-2" style="color: var(--accent);">Trend (7d)</h3>
+                <div class="w-full h-[130px]">
+                    <canvas id="lineChart" width="200" height="130"></canvas>
+                </div>
+                <p class="text-xs mt-1" style="color: var(--muted);">daily completion %</p>
+            </div>
+        </div>
+
+        <!-- MONTHLY VIEW SECTION -->
+        <div class="mb-8 slide-up" style="opacity: 0; animation-delay: 0.48s;">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                <h2 class="text-xl font-bold flex items-center gap-2">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    Monthly Overview
+                </h2>
+                <div class="flex gap-2">
+                    <select id="monthSelector" class="month-selector">
+                        <option value="">Select Month</option>
+                    </select>
+                    <button type="button" id="btn-export-month" class="add-btn" style="background: #4a5b6b; padding: 8px 16px;">
+                        📥 Export Month
+                    </button>
+                </div>
+            </div>
+
+            <!-- Monthly Stats Cards -->
+            <div id="monthlyStats" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4" style="display: none;">
+                <div class="month-stats">
+                    <p class="text-xs text-muted mb-1">Days Completed</p>
+                    <p class="text-2xl font-bold" id="monthDaysCompleted">0</p>
+                </div>
+                <div class="month-stats">
+                    <p class="text-xs text-muted mb-1">Completion Rate</p>
+                    <p class="text-2xl font-bold" id="monthCompletionRate">0%</p>
+                </div>
+                <div class="month-stats">
+                    <p class="text-xs text-muted mb-1">Best Day</p>
+                    <p class="text-2xl font-bold" id="monthBestDay">-</p>
+                </div>
+                <div class="month-stats">
+                    <p class="text-xs text-muted mb-1">Total Check-ins</p>
+                    <p class="text-2xl font-bold" id="monthTotalCheckins">0</p>
+                </div>
+            </div>
+
+            <!-- MONTHLY CHARTS SECTION -->
+            <div id="monthlyChartsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6" style="display: none;">
+                <div class="chart-card flex flex-col items-center">
+                    <h3 class="text-sm uppercase tracking-wider mb-2" style="color: var(--accent);">Monthly split</h3>
+                    <div class="w-full max-w-[160px] mx-auto aspect-square">
+                        <canvas id="monthlyPieChart" width="160" height="160"></canvas>
+                    </div>
+                    <p class="text-xs mt-2" style="color: var(--muted);" id="monthlyPieLabel">completed vs missed</p>
+                </div>
+                <div class="chart-card flex flex-col items-center">
+                    <h3 class="text-sm uppercase tracking-wider mb-2" style="color: var(--accent);">Habit frequency</h3>
+                    <div class="w-full h-[130px]">
+                        <canvas id="monthlyBarChart" width="200" height="130"></canvas>
+                    </div>
+                    <p class="text-xs mt-1" style="color: var(--muted);">completions per habit</p>
+                </div>
+                <div class="chart-card flex flex-col items-center">
+                    <h3 class="text-sm uppercase tracking-wider mb-2" style="color: var(--accent);">Daily trend</h3>
+                    <div class="w-full h-[130px]">
+                        <canvas id="monthlyLineChart" width="200" height="130"></canvas>
+                    </div>
+                    <p class="text-xs mt-1" style="color: var(--muted);">completions per day</p>
+                </div>
+            </div>
+
+            <!-- Monthly Calendar -->
+            <div id="monthCalendar" class="grid grid-cols-7 gap-1 p-4"
+                style="background: var(--card); border-radius: 16px; border: 1px solid var(--border);"></div>
+        </div>
+
+        <!-- TABS: GOALS / HABITS -->
+        <div class="flex gap-2 mb-6 slide-up" style="opacity: 0; animation-delay: 0.5s;">
+            <button type="button" id="tab-goals" class="px-6 py-3 rounded-lg font-semibold transition-all"
+                style="background: var(--accent); color: var(--bg);">
+                🎯 Goals
+            </button>
+            <button type="button" id="tab-habits" class="px-6 py-3 rounded-lg font-semibold transition-all"
+                style="background: var(--bg-secondary); color: var(--fg);">
+                ⚔️ Habits
+            </button>
+        </div>
+
+        <!-- GOALS SECTION -->
+        <div id="goals-section" style="display: block;">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold">Long-Term Goals</h2>
+                <button type="button" id="btn-add-goal" class="add-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Add Goal
+                </button>
+            </div>
+            <div class="space-y-4" id="goals-container"></div>
+            <div class="text-center py-20 slide-up" id="empty-goals-state" style="opacity: 0; animation-delay: 0.6s; display: none;">
+                <div class="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style="background: var(--accent-dim);">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 2"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold mb-2">No goals yet</h3>
+                <p style="color: var(--muted);" class="mb-6">Set your long-term goals and track progress</p>
+                <button type="button" id="btn-empty-add-goal" class="add-btn mx-auto">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Create Your First Goal
+                </button>
+            </div>
+        </div>
+
+        <!-- HABITS SECTION -->
+        <div id="habits-section" style="display: none;">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 slide-up" style="opacity: 0; animation-delay: 0.5s;">
+                <div class="flex items-center justify-between sm:justify-start gap-3 sm:gap-4">
+                    <button type="button" id="btn-prev-week" class="add-btn" style="background: #4a5b6b; padding: 10px 16px;" aria-label="Previous week">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                    </button>
+                    <h2 class="text-lg sm:text-xl font-bold text-center whitespace-nowrap" id="week-label">This Week</h2>
+                    <button type="button" id="btn-next-week" class="add-btn" style="background: #4a5b6b; padding: 10px 16px;" aria-label="Next week">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                </div>
+                <div class="grid grid-cols-7 gap-1.5 sm:flex sm:gap-2 w-full sm:w-auto" id="week-days"></div>
+            </div>
+
+            <div class="space-y-4" id="habits-container"></div>
+
+            <div class="text-center py-20 slide-up" style="opacity: 0; animation-delay: 0.6s; display: none;" id="empty-state">
+                <div class="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style="background: var(--accent-dim);">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round">
+                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold mb-2">No habits yet</h3>
+                <p style="color: var(--muted);" class="mb-6">Start building better habits today</p>
+                <button type="button" id="btn-empty-add-habit" class="add-btn mx-auto">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Create Your First Habit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD HABIT MODAL -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <h3 class="text-2xl font-bold mb-6">New Habit</h3>
+            <form id="add-habit-form">
+                <div class="mb-4">
+                    <label class="block text-sm mb-2" style="color: var(--muted);">Habit Name</label>
+                    <input type="text" class="input-field" id="habit-name" placeholder="e.g., Drink Water" autocomplete="off" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm mb-2" style="color: var(--muted);">Icon</label>
+                    <div class="flex gap-2 flex-wrap" id="icon-picker">
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--accent); background: var(--accent-dim);" data-icon="fitness">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11M6.5 17.5h11M2 12h4M18 12h4M6 6v12M18 6v12" /></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="book">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="water">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" /></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="sleep">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="code">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="heart">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="coffee">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1" /><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z" /><line x1="6" y1="1" x2="6" y2="4" /><line x1="10" y1="1" x2="10" y2="4" /><line x1="14" y1="1" x2="14" y2="4" /></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="meditation">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4" /><path d="M5 20v-2a7 7 0 0 1 14 0v2" /><path d="M8 12v4" /><path d="M16 12v4" /><path d="M12 20v-8" /></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="running">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="17" cy="4" r="2" /><path d="M13 10l-2-2-2 2 2 4 2 2-2 4" /><path d="M7 10l3 3 1-2" /><path d="M17 16l-3-3 2-4" /></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="yoga">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="2" /><path d="M5 16l3-4 4 4 4-4 3 4" /><path d="M3 20h18" /><path d="M12 12v8" /></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="money">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2" /><path d="M6 12h.01M18 12h.01" /></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="gym">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="8" rx="1" /><path d="M8 4v4" /><path d="M16 4v4" /><path d="M8 16v4" /><path d="M16 16v4" /></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="study">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="brain">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a3 3 0 0 0-3 3v6.5" /><path d="M12 3a3 3 0 0 1 3 3v6.5" /><path d="M6 9a3 3 0 0 0-3 3v3a3 3 0 0 0 3 3" /><path d="M18 9a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3" /><path d="M9 21v-3a3 3 0 0 1 6 0v3" /></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="plant">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-4" /><path d="M8 8a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0V8z" /><path d="M4 14h16" /><path d="M12 2v2" /></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="music">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PROGRESSIVE DIFFICULTY TOGGLE -->
+                <div class="mb-4">
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm" style="color: var(--muted);">Progressive Difficulty</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="progressive-toggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <p class="text-xs mt-1" style="color: var(--muted);">Goal increases each day</p>
+                </div>
+
+                <!-- PROGRESSIVE FIELDS -->
+                <div id="progressive-fields" class="progressive-fields hidden">
+                    <div class="grid grid-cols-2 gap-3 mb-3">
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--muted);">Start Value</label>
+                            <input type="number" id="start-value" class="input-field" step="0.1" min="0" value="1.0">
+                        </div>
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--muted);">Unit</label>
+                            <select id="unit" class="input-field">
+                                <option value="Liters">Liters</option>
+                                <option value="km">km</option>
+                                <option value="pages">pages</option>
+                                <option value="minutes">minutes</option>
+                                <option value="reps">reps</option>
+                                <option value="servings">servings</option>
+                                <option value="glasses">glasses</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 mb-3">
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--muted);">Increment per day</label>
+                            <input type="number" id="increment" class="input-field" step="0.1" min="0.1" value="0.5">
+                        </div>
+                        <div>
+                            <label class="block text-xs mb-1" style="color: var(--muted);">Maximum Value</label>
+                            <input type="number" id="max-value" class="input-field" step="0.1" min="0" value="3.0">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="block text-xs mb-1" style="color: var(--muted);">Example progression:</label>
+                        <div class="text-xs p-2 rounded" style="background: var(--bg-secondary);" id="example-progression">
+                            Day 1: 1.0 Liters → Day 2: 1.5 Liters → Day 3: 2.0 Liters
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 mt-4">
+                    <button type="button" id="habit-modal-cancel" class="flex-1 py-3 rounded-xl font-semibold transition-all"
+                        style="background: var(--bg-secondary); border: 1px solid var(--border);">Cancel</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl font-semibold transition-all"
+                        style="background: var(--accent); color: var(--bg);">Add Habit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- GOAL MODAL -->
+    <div class="modal-overlay" id="goal-modal">
+        <div class="modal">
+            <h3 class="text-2xl font-bold mb-6">New Goal</h3>
+            <form id="add-goal-form">
+                <div class="mb-4">
+                    <label class="block text-sm mb-2" style="color: var(--muted);">Goal Name</label>
+                    <input type="text" class="input-field" id="goal-name" placeholder="e.g., Read 10 Books" autocomplete="off" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm mb-2" style="color: var(--muted);">Description (optional)</label>
+                    <textarea class="input-field" id="goal-description" placeholder="Why this goal matters..." rows="3" style="resize: none;"></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm mb-2" style="color: var(--muted);">Icon</label>
+                    <div class="flex gap-2 flex-wrap" id="goal-icon-picker">
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--accent); background: var(--accent-dim);" data-icon="book">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="fitness">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11M6.5 17.5h11M2 12h4M18 12h4M6 6v12M18 6v12"/></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="heart">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="money">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="brain">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a3 3 0 0 0-3 3v6.5"/><path d="M12 3a3 3 0 0 1 3 3v6.5"/><path d="M6 9a3 3 0 0 0-3 3v3a3 3 0 0 0 3 3"/><path d="M18 9a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3"/><path d="M9 21v-3a3 3 0 0 1 6 0v3"/></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="rocket">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4 2 7-6.5-5-6.5 5 2-7-5.5-4h7z"/></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="target">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl border flex items-center justify-center text-xl transition-all" style="border-color: var(--border);" data-icon="trophy">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-2m-4-3V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v1"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm mb-2" style="color: var(--muted);">Category</label>
+                        <select id="goal-category" class="input-field">
+                            <option value="personal">👤 Personal</option>
+                            <option value="career">💼 Career</option>
+                            <option value="health">💪 Health</option>
+                            <option value="learning">📚 Learning</option>
+                            <option value="financial">💰 Financial</option>
+                            <option value="other">⭐ Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-2" style="color: var(--muted);">Priority</label>
+                        <select id="goal-priority" class="input-field">
+                            <option value="high">🔴 High</option>
+                            <option value="medium">🟡 Medium</option>
+                            <option value="low">🟢 Low</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm mb-2" style="color: var(--muted);">Target Value</label>
+                        <input type="number" class="input-field" id="goal-target-value" placeholder="10" min="1" value="10">
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-2" style="color: var(--muted);">Unit (e.g., books, km)</label>
+                        <input type="text" class="input-field" id="goal-unit" placeholder="books" value="books">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm mb-2" style="color: var(--muted);">Target Date (optional)</label>
+                    <input type="date" class="input-field" id="goal-target-date">
+                </div>
+                <div class="flex gap-3 mt-6">
+                    <button type="button" id="goal-modal-cancel" class="flex-1 py-3 rounded-xl font-semibold transition-all"
+                        style="background: var(--bg-secondary); border: 1px solid var(--border);">Cancel</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl font-semibold transition-all"
+                        style="background: var(--accent); color: var(--bg);">Create Goal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CROP PHOTO MODAL -->
+    <div class="crop-modal" id="crop-modal">
+        <div class="crop-container">
+            <h3 class="text-xl font-bold mb-4">Crop Your Photo</h3>
+            <div class="crop-preview">
+                <img id="crop-image" src="" alt="Crop preview">
+            </div>
+            <div class="crop-controls">
+                <div class="crop-control">
+                    <label>Horizontal Position</label>
+                    <input type="range" id="crop-x" min="0" max="100" value="50">
+                </div>
+                <div class="crop-control">
+                    <label>Vertical Position</label>
+                    <input type="range" id="crop-y" min="0" max="100" value="50">
+                </div>
+                <div class="crop-control">
+                    <label>Zoom Level</label>
+                    <input type="range" id="crop-zoom" min="1" max="3" step="0.1" value="1">
+                </div>
+            </div>
+            <div class="crop-buttons">
+                <button type="button" id="crop-cancel-btn" class="cancel-btn">Cancel</button>
+                <button type="button" id="crop-save-btn" class="confirm-btn">Save Photo</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+</body>
+
+</html>
