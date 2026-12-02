@@ -33,6 +33,7 @@ import {
 } from './ui/habitsView.js';
 import {
     closeGoalModal,
+    closeLinkModal,
     initGoalsUI,
     openGoalModal,
     renderGoals
@@ -216,7 +217,7 @@ function init() {
 
     initPlayerUI();
     initHabitsUI(refreshChartsAndMonths);
-    initGoalsUI();
+    initGoalsUI(renderHabits);
 
     document.getElementById('btn-add-habit')?.addEventListener('click', openHabitModal);
     document.getElementById('btn-empty-add-habit')?.addEventListener('click', openHabitModal);
@@ -258,13 +259,24 @@ function init() {
         if (e.key === 'Escape') {
             closeHabitModal();
             closeGoalModal();
+            closeLinkModal();
             closeCropModal();
             collapsePlayerCard();
         }
     });
 
     refreshAllViews();
-    setInterval(updateDateTime, 60000);
+    let lastSeenDay = toLocalDateKey();
+    setInterval(() => {
+        updateDateTime();
+        // The tab may stay open past midnight: reset the daily flag and redraw "today".
+        const today = toLocalDateKey();
+        if (today !== lastSeenDay) {
+            lastSeenDay = today;
+            checkDailyReset();
+            refreshAllViews();
+        }
+    }, 60000);
     setTimeout(checkForAutoBackup, 2000);
 }
 

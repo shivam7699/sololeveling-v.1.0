@@ -1,11 +1,8 @@
 import { state, savePlayer } from '../core/state.js';
 import { calculateStreak, getWeekDates, toLocalDateKey } from '../core/dates.js';
+import { LEVEL_THRESHOLDS, MAX_LEVEL, calculateLevel } from '../core/levels.js';
 
-export const LEVEL_THRESHOLDS = {
-    1: 0, 2: 100, 3: 300, 4: 600, 5: 1000,
-    6: 1500, 7: 2200, 8: 3000, 9: 4000, 10: 5000,
-    11: 6200, 12: 7600, 13: 9200, 14: 11000, 15: 13000
-};
+export { LEVEL_THRESHOLDS, calculateLevel };
 
 export const LEVEL_TITLES = {
     1: 'Novice', 2: 'Apprentice', 3: 'Warrior', 4: 'Elite', 5: 'Master',
@@ -51,17 +48,25 @@ export function getTierForLevel(level) {
     else if (level >= 10) tierIndex = 7;
     else if (level >= 7) tierIndex = 6;
     else if (level >= 5) tierIndex = 5;
-    else if (level >= 3) tierIndex = 4;
+    else if (level >= 4) tierIndex = 4;
+    else if (level >= 3) tierIndex = 3;
     else if (level >= 2) tierIndex = 2;
     return TIER_COLORS[tierIndex];
 }
 
-export function calculateLevel(xp) {
-    let level = 1;
-    for (let i = 2; i <= 15; i++) {
-        if (xp >= LEVEL_THRESHOLDS[i]) level = i;
+/** XP bar data for a given XP/level. At the max level the bar is full and isMax is true. */
+export function getXpProgress(xp, level) {
+    if (level >= MAX_LEVEL) {
+        return { percent: 100, xpNeeded: 0, isMax: true };
     }
-    return level;
+    const currentLevelXP = LEVEL_THRESHOLDS[level] ?? 0;
+    const nextLevelXP = LEVEL_THRESHOLDS[level + 1];
+    const span = Math.max(1, nextLevelXP - currentLevelXP);
+    return {
+        percent: Math.max(0, Math.min(((xp - currentLevelXP) / span) * 100, 100)),
+        xpNeeded: Math.max(0, nextLevelXP - xp),
+        isMax: false
+    };
 }
 
 export function createEventBatch() {
@@ -141,25 +146,34 @@ export function checkDailyReset() {
     }
 }
 
-export function evaluatePostToggleAchievements(wasCompleted) {
+export function evaluatePostToggleAchievements(wasCompleted, toggledDate = toLocalDateKey()) {
     const events = createEventBatch();
+    // The app can stay open across midnight, so make sure the daily flag is current.
+    checkDailyReset();
     const today = toLocalDateKey();
+    const toggledToday = toggledDate === today;
 
     if (!wasCompleted && state.player.totalCompletions === 1) {
         mergeEvents(events, unlockAchievement('firstStep'));
     }
 
-    const allCompletedToday =
-        state.habits.length > 0 &&
-        state.habits.every(h => (h.completedDates || []).includes(today));
+    // Daily achievements only react to changes made to today's check-ins.
+    if (toggledToday && !wasCompleted) {
+        const completedTodayCount = state.habits
+            .filter(h => (h.completedDates || []).includes(today)).length;
 
-    if (allCompletedToday && !state.player.dailyBonusClaimed) {
-        state.player.dailyBonusClaimed = true;
-        savePlayer();
-        mergeEvents(events, awardXP(50, 'Daily bonus (all habits)'));
-        mergeEvents(events, unlockAchievement('perfectDay'));
-        if (state.habits.length >= 3) {
+        if (completedTodayCount >= 3) {
             mergeEvents(events, unlockAchievement('tripleThreat'));
+        }
+
+        const allCompletedToday =
+            state.habits.length > 0 && completedTodayCount === state.habits.length;
+
+        if (allCompletedToday && !state.player.dailyBonusClaimed) {
+            state.player.dailyBonusClaimed = true;
+            savePlayer();
+            mergeEvents(events, awardXP(50, 'Daily bonus (all habits)'));
+            mergeEvents(events, unlockAchievement('perfectDay'));
         }
     }
 

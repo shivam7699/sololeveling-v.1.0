@@ -7,11 +7,16 @@ import {
     deleteHabit,
     getWeeklyStats,
     hasReachedMax,
-    toggleHabitDay
+    toggleHabitDay,
+    updateHabit
 } from '../features/habits.js';
-import { processGamificationEvents } from './playerView.js';
+import { getLinksForHabit, setHabitLinks } from '../features/goals.js';
+import { processGamificationEvents, showGoalProgress } from './playerView.js';
+import { renderGoals } from './goalsView.js';
+import { readGoalPicker, renderGoalPicker } from './linkPicker.js';
 
 let selectedIcon = 'fitness';
+let editingHabitId = null;
 
 export function renderWeekDays() {
     const container = document.getElementById('week-days');
@@ -74,6 +79,11 @@ export function renderHabits() {
         const isProgressive = Boolean(habit.progressive);
         const todayGoal = isProgressive ? calculateTodaysGoal(habit) : null;
         const reachedMax = isProgressive ? hasReachedMax(habit) : false;
+        const goalBadges = getLinksForHabit(habit.id)
+            .map(l => state.goals.find(g => g.id === l.goalId))
+            .filter(Boolean)
+            .map(g => `<span class="link-chip" title="Counts toward this goal"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5"/></svg> ${escapeHtml(g.name)}</span>`)
+            .join('');
         const progressRatio = isProgressive && habit.maxValue > 0
             ? Math.min(100, (todayGoal / habit.maxValue) * 100)
             : 100;
@@ -89,22 +99,30 @@ export function renderHabits() {
                             <h3 class="font-semibold text-lg">${escapeHtml(habit.name)}</h3>
                             <div class="flex items-center gap-2 mt-1">
                                 ${streak > 0 ? `<span class="streak-badge">${streak} day streak</span>` : ''}
-                                ${reachedMax ? '<span class="streak-badge" style="background: #f97316; color: black;">MAX 🔒</span>' : ''}
+                                ${reachedMax ? '<span class="max-badge">MAX</span>' : ''}
                             </div>
+                            ${goalBadges ? `<div class="flex flex-wrap gap-1 mt-1">${goalBadges}</div>` : ''}
                         </div>
                     </div>
+                    <div class="flex items-center gap-1">
+                    <button type="button" class="delete-btn" data-action="edit-habit" data-habit-id="${escapeHtml(habit.id)}" aria-label="Edit habit">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>
+                        </svg>
+                    </button>
                     <button type="button" class="delete-btn" data-action="delete-habit" data-habit-id="${escapeHtml(habit.id)}" aria-label="Delete habit">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                         </svg>
                     </button>
+                    </div>
                 </div>
 
                 ${isProgressive ? `
                     <div class="progress-goal mb-2">
-                        <span>🎯 Today's goal:</span>
+                        <span style="color: var(--muted);">Today's goal</span>
                         <span class="font-bold">${todayGoal.toFixed(1)} ${escapeHtml(habit.unit || 'units')}</span>
-                        <span class="text-xs" style="color: var(--muted);">(Day ${(habit.completedDates || []).length + 1})</span>
+                        <span class="text-xs" style="color: var(--muted);">(Day ${(habit.completedDates || []).filter(d => d !== todayStr).length + 1})</span>
                     </div>
                     <div class="progress-bar-container mb-3">
                         <div class="progress-bar-fill" style="width: ${progressRatio}%"></div>
@@ -191,9 +209,22 @@ function toggleProgressiveFields() {
     }
 }
 
+function setHabitModalMode(editing) {
+    const title = document.getElementById('habit-modal-title');
+    const submit = document.getElementById('habit-modal-submit');
+    if (title) title.textContent = editing ? 'Edit Habit' : 'New Habit';
+    if (submit) submit.textContent = editing ? 'Save' : 'Add Habit';
+    // Progressive settings are only chosen when creating a habit.
+    const row = document.getElementById('progressive-toggle-row');
+    if (row) row.style.display = editing ? 'none' : '';
+}
+
 export function openHabitModal() {
     const modal = document.getElementById('modal');
     if (!modal) return;
+    editingHabitId = null;
+    setHabitModalMode(false);
+    renderGoalPicker(document.getElementById('habit-goal-picker'), new Set());
     modal.classList.add('active');
     document.getElementById('habit-name')?.focus();
 
@@ -207,8 +238,30 @@ export function openHabitModal() {
     if (defaultBtn) selectHabitIconButton(defaultBtn);
 }
 
+function openEditHabitModal(habitId) {
+    const habit = state.habits.find(h => h.id === habitId);
+    const modal = document.getElementById('modal');
+    if (!habit || !modal) return;
+    editingHabitId = habit.id;
+    setHabitModalMode(true);
+    document.getElementById('progressive-fields')?.classList.replace('visible', 'hidden');
+    const nameInput = document.getElementById('habit-name');
+    if (nameInput) nameInput.value = habit.name;
+    renderGoalPicker(
+        document.getElementById('habit-goal-picker'),
+        new Set(getLinksForHabit(habit.id).map(l => l.goalId))
+    );
+    const iconButtons = [...document.querySelectorAll('#icon-picker .icon-btn')];
+    const iconBtn = iconButtons.find(b => b.dataset.icon === habit.icon)
+        || iconButtons.find(b => b.dataset.icon === 'fitness');
+    if (iconBtn) selectHabitIconButton(iconBtn);
+    modal.classList.add('active');
+    nameInput?.focus();
+}
+
 export function closeHabitModal() {
     document.getElementById('modal')?.classList.remove('active');
+    editingHabitId = null;
     const nameInput = document.getElementById('habit-name');
     if (nameInput) nameInput.value = '';
 }
@@ -227,15 +280,24 @@ export function initHabitsUI(onHabitsMutated) {
             if (!result) return;
             renderHabits();
             updateStats();
+            renderGoals();
+            result.goalImpacts?.forEach((impact, i) => showGoalProgress(impact, i));
             processGamificationEvents(result.events);
             onHabitsMutated?.();
             setTimeout(() => {
                 document.querySelectorAll('.day-btn.completed').forEach(el => el.classList.add('check-animation'));
             }, 10);
+        } else if (action === 'edit-habit') {
+            openEditHabitModal(habitId);
         } else if (action === 'delete-habit') {
-            if (!confirm('Delete this habit?')) return;
+            const linkedCount = getLinksForHabit(habitId).length;
+            const warning = linkedCount
+                ? `Delete this habit?\n\nIt feeds ${linkedCount} goal(s). Those goals will lose the progress this habit gave them.`
+                : 'Delete this habit?';
+            if (!confirm(warning)) return;
             if (deleteHabit(habitId)) {
                 renderHabits();
+                renderGoals();
                 updateStats();
                 onHabitsMutated?.();
             }
@@ -260,6 +322,16 @@ export function initHabitsUI(onHabitsMutated) {
     document.getElementById('add-habit-form')?.addEventListener('submit', e => {
         e.preventDefault();
         const nameInput = document.getElementById('habit-name');
+        if (editingHabitId) {
+            const updated = updateHabit(editingHabitId, { name: nameInput?.value, icon: selectedIcon });
+            if (!updated) return;
+            setHabitLinks(updated.id, readGoalPicker(document.getElementById('habit-goal-picker')));
+            closeHabitModal();
+            renderHabits();
+            renderGoals();
+            onHabitsMutated?.();
+            return;
+        }
         const progressive = Boolean(document.getElementById('progressive-toggle')?.checked);
         const created = addHabit({
             name: nameInput?.value,
@@ -268,12 +340,14 @@ export function initHabitsUI(onHabitsMutated) {
             startValue: parseFloat(document.getElementById('start-value')?.value),
             increment: parseFloat(document.getElementById('increment')?.value),
             maxValue: parseFloat(document.getElementById('max-value')?.value),
-            unit: document.getElementById('unit')?.value
+            unit: document.getElementById('unit')?.value,
+            goalIds: readGoalPicker(document.getElementById('habit-goal-picker'))
         });
         if (!created) return;
 
         closeHabitModal();
         renderHabits();
+        renderGoals();
         updateStats();
         onHabitsMutated?.();
     });

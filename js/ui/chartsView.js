@@ -1,6 +1,17 @@
 import { state } from '../core/state.js';
 import { MONTH_NAMES, WEEK_DAYS, getWeekDates, toLocalDateKey } from '../core/dates.js';
 
+// Chart palette (kept in sync with the CSS tokens in styles/theme.css)
+const CHART = {
+    accent: '#00d4aa',
+    accentFill: 'rgba(0, 212, 170, 0.1)',
+    success: '#00d4aa',
+    track: '#2a3a4a',
+    text: '#6b7d8f',
+    grid: 'rgba(255, 255, 255, 0.06)',
+    bg: '#0a0f14'
+};
+
 const charts = {
     pie: null,
     bar: null,
@@ -39,7 +50,7 @@ export function updateWeeklyCharts() {
                 labels: ['Completed', 'Remaining'],
                 datasets: [{
                     data: totalHabits ? [completedToday, remaining] : [0, 1],
-                    backgroundColor: ['#00d4aa', '#2a3a4a'],
+                    backgroundColor: [CHART.success, CHART.track],
                     borderColor: 'transparent'
                 }]
             },
@@ -69,7 +80,7 @@ export function updateWeeklyCharts() {
                 datasets: [{
                     label: 'completed',
                     data: perDayCounts,
-                    backgroundColor: '#00d4aa',
+                    backgroundColor: CHART.accent,
                     borderRadius: 6,
                     barPercentage: 0.6
                 }]
@@ -81,10 +92,10 @@ export function updateWeeklyCharts() {
                     y: {
                         beginAtZero: true,
                         suggestedMax: Math.max(1, totalHabits),
-                        grid: { color: 'rgba(255,255,255,0.05)' },
-                        ticks: { color: '#6b7d8f', stepSize: 1, precision: 0 }
+                        grid: { color: CHART.grid },
+                        ticks: { color: CHART.text, stepSize: 1, precision: 0 }
                     },
-                    x: { ticks: { color: '#6b7d8f' } }
+                    x: { ticks: { color: CHART.text } }
                 },
                 plugins: { legend: { display: false } }
             }
@@ -110,11 +121,11 @@ export function updateWeeklyCharts() {
                 datasets: [{
                     label: 'completion %',
                     data: completionPercentages,
-                    borderColor: '#00d4aa',
-                    backgroundColor: 'rgba(0,212,170,0.1)',
+                    borderColor: CHART.accent,
+                    backgroundColor: CHART.accentFill,
                     borderWidth: 2,
-                    pointBackgroundColor: '#00d4aa',
-                    pointBorderColor: '#0a0f14',
+                    pointBackgroundColor: CHART.accent,
+                    pointBorderColor: CHART.bg,
                     pointBorderWidth: 1,
                     pointRadius: 3,
                     pointHoverRadius: 5,
@@ -129,10 +140,10 @@ export function updateWeeklyCharts() {
                     y: {
                         beginAtZero: true,
                         max: 100,
-                        grid: { color: 'rgba(255,255,255,0.05)' },
-                        ticks: { color: '#6b7d8f' }
+                        grid: { color: CHART.grid },
+                        ticks: { color: CHART.text }
                     },
-                    x: { ticks: { color: '#6b7d8f' } }
+                    x: { ticks: { color: CHART.text } }
                 },
                 plugins: { legend: { display: false } }
             }
@@ -198,7 +209,7 @@ function updateMonthlyCharts(month, dailyCompletions, habitCompletions, daysInMo
                 labels: ['Days with progress', 'Days missed'],
                 datasets: [{
                     data: [daysWithData, daysMissed],
-                    backgroundColor: ['#00d4aa', '#2a3a4a'],
+                    backgroundColor: [CHART.success, CHART.track],
                     borderColor: 'transparent'
                 }]
             },
@@ -222,7 +233,7 @@ function updateMonthlyCharts(month, dailyCompletions, habitCompletions, daysInMo
                 datasets: [{
                     label: 'completions',
                     data: Object.values(habitCompletions),
-                    backgroundColor: '#00d4aa',
+                    backgroundColor: CHART.accent,
                     borderRadius: 6,
                     barPercentage: 0.6
                 }]
@@ -234,10 +245,10 @@ function updateMonthlyCharts(month, dailyCompletions, habitCompletions, daysInMo
                     y: {
                         beginAtZero: true,
                         suggestedMax: 1,
-                        grid: { color: 'rgba(255,255,255,0.05)' },
-                        ticks: { color: '#6b7d8f', stepSize: 1, precision: 0 }
+                        grid: { color: CHART.grid },
+                        ticks: { color: CHART.text, stepSize: 1, precision: 0 }
                     },
-                    x: { ticks: { color: '#6b7d8f', maxRotation: 45, minRotation: 45 } }
+                    x: { ticks: { color: CHART.text, maxRotation: 45, minRotation: 45 } }
                 },
                 plugins: { legend: { display: false } }
             }
@@ -262,11 +273,11 @@ function updateMonthlyCharts(month, dailyCompletions, habitCompletions, daysInMo
                 datasets: [{
                     label: 'completions',
                     data: completionCounts,
-                    borderColor: '#00d4aa',
-                    backgroundColor: 'rgba(0,212,170,0.1)',
+                    borderColor: CHART.accent,
+                    backgroundColor: CHART.accentFill,
                     borderWidth: 2,
-                    pointBackgroundColor: '#00d4aa',
-                    pointBorderColor: '#0a0f14',
+                    pointBackgroundColor: CHART.accent,
+                    pointBorderColor: CHART.bg,
                     pointBorderWidth: 1,
                     pointRadius: 2,
                     pointHoverRadius: 4,
@@ -281,12 +292,12 @@ function updateMonthlyCharts(month, dailyCompletions, habitCompletions, daysInMo
                     y: {
                         beginAtZero: true,
                         max: Math.max(1, totalHabits),
-                        grid: { color: 'rgba(255,255,255,0.05)' },
-                        ticks: { color: '#6b7d8f', stepSize: 1, precision: 0 }
+                        grid: { color: CHART.grid },
+                        ticks: { color: CHART.text, stepSize: 1, precision: 0 }
                     },
                     x: {
-                        ticks: { color: '#6b7d8f', maxRotation: 0 },
-                        title: { display: true, text: 'Day of month', color: '#6b7d8f' }
+                        ticks: { color: CHART.text, maxRotation: 0 },
+                        title: { display: true, text: 'Day of month', color: CHART.text }
                     }
                 },
                 plugins: { legend: { display: false } }
@@ -314,17 +325,19 @@ function generateMonthCalendar(month, daysInMonth, firstDay, dailyCompletions) {
         const completed = dailyCompletions[dateStr] || 0;
         const intensity = totalHabits > 0 ? (completed / totalHabits) * 100 : 0;
 
-        let bgColor = 'var(--card)';
+        let bgColor = 'var(--bg-secondary)';
+        let textColor = 'var(--muted)';
         if (completed > 0) {
-            if (intensity >= 75) bgColor = '#00d4aa';
-            else if (intensity >= 50) bgColor = '#00b894';
-            else if (intensity >= 25) bgColor = '#00a37a';
-            else bgColor = '#1a5a4a';
+            textColor = 'var(--fg)';
+            if (intensity >= 75) { bgColor = '#00d4aa'; textColor = '#0a0f14'; }
+            else if (intensity >= 50) bgColor = 'rgba(0, 212, 170, 0.55)';
+            else if (intensity >= 25) bgColor = 'rgba(0, 212, 170, 0.32)';
+            else bgColor = 'rgba(0, 212, 170, 0.18)';
         }
 
         html += `
-            <div class="text-center p-2 rounded-lg text-sm transition-all hover:scale-105"
-                 style="background: ${bgColor}; color: ${completed > 0 ? 'black' : 'var(--muted)'}; border: 1px solid var(--border);">
+            <div class="text-center p-2 rounded-lg text-sm transition-all"
+                 style="background: ${bgColor}; color: ${textColor}; border: 1px solid var(--border);">
                 <div class="font-bold">${day}</div>
                 ${completed > 0 ? `<div class="text-xs mt-1">${completed}/${totalHabits}</div>` : ''}
             </div>
@@ -334,28 +347,24 @@ function generateMonthCalendar(month, daysInMonth, firstDay, dailyCompletions) {
     calendar.innerHTML = html;
 }
 
-export function loadMonthData() {
-    const month = document.getElementById('monthSelector')?.value;
-    if (!month) {
-        resetMonthlyView();
-        return;
-    }
-
+/** Pure aggregation of one month (YYYY-MM) of habit data. */
+export function aggregateMonth(month, habits) {
     const [year, monthNum] = month.split('-').map(Number);
     const daysInMonth = new Date(year, monthNum, 0).getDate();
     const firstDay = new Date(year, monthNum - 1, 1).getDay();
 
     let totalCheckins = 0;
     const dailyCompletions = {};
-    const habitCompletions = {};
+    const habitCompletions = new Map();
 
-    state.habits.forEach(habit => {
-        habitCompletions[habit.name] = 0;
+    habits.forEach(habit => {
+        // Habits may share a name: accumulate instead of overwriting.
+        if (!habitCompletions.has(habit.name)) habitCompletions.set(habit.name, 0);
         (habit.completedDates || []).forEach(date => {
             if (date.startsWith(month)) {
                 totalCheckins++;
                 dailyCompletions[date] = (dailyCompletions[date] || 0) + 1;
-                habitCompletions[habit.name] += 1;
+                habitCompletions.set(habit.name, habitCompletions.get(habit.name) + 1);
             }
         });
     });
@@ -365,7 +374,29 @@ export function loadMonthData() {
         if (count > bestDay.count) bestDay = { date, count };
     });
 
-    const daysWithData = Object.keys(dailyCompletions).length;
+    return {
+        daysInMonth,
+        firstDay,
+        totalCheckins,
+        dailyCompletions,
+        habitCompletions: Object.fromEntries(habitCompletions),
+        bestDay,
+        daysWithData: Object.keys(dailyCompletions).length
+    };
+}
+
+export function loadMonthData() {
+    const month = document.getElementById('monthSelector')?.value;
+    if (!month) {
+        resetMonthlyView();
+        return;
+    }
+
+    const {
+        daysInMonth, firstDay, totalCheckins, dailyCompletions,
+        habitCompletions, bestDay, daysWithData
+    } = aggregateMonth(month, state.habits);
+
     const completionRate = Math.round((daysWithData / daysInMonth) * 100);
 
     document.getElementById('monthDaysCompleted').textContent = String(daysWithData);

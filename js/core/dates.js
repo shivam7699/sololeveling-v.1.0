@@ -13,6 +13,12 @@ export function toLocalDateKey(date = new Date()) {
     return `${year}-${month}-${day}`;
 }
 
+/** Add (or subtract) whole days to a YYYY-MM-DD key. */
+export function addDays(dateKey, days) {
+    const [y, m, d] = dateKey.split('-').map(Number);
+    return toLocalDateKey(new Date(y, m - 1, d + days));
+}
+
 /** Parse a YYYY-MM-DD string as local midnight. */
 export function parseLocalDate(dateStr) {
     const [year, month, day] = dateStr.split('-').map(Number);
@@ -40,7 +46,10 @@ export function getWeekDates(offset = 0, referenceDate = new Date()) {
 export function calculateStreak(habit, referenceDate = new Date()) {
     const completedSet = new Set(habit.completedDates || []);
     let streak = 0;
-    for (let i = 0; i < 365; i++) {
+    // If today is not done yet, the streak is still alive until the day ends:
+    // count back from yesterday instead of showing 0.
+    const startOffset = completedSet.has(toLocalDateKey(referenceDate)) ? 0 : 1;
+    for (let i = startOffset; i < 365 + startOffset; i++) {
         const checkDate = new Date(
             referenceDate.getFullYear(),
             referenceDate.getMonth(),

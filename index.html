@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Solo Leveling · Habit RPG</title>
+    <meta name="theme-color" content="#0a0f14">
+    <title>Solo Leveling · Habit Tracker</title>
     <!-- Tailwind & fonts -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -30,7 +31,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <!-- Chart.js 4 -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -41,299 +42,328 @@
 
 <body>
     <div class="bg-pattern"></div>
-    <div class="grid-overlay"></div>
 
-    <!-- Clear Data FAB -->
+    <!-- Clear data (danger action) -->
     <button type="button" id="btn-clear-all" class="clear-data-fab" title="Clear all data" aria-label="Clear all data">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="3 6 5 6 21 6"/>
             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
         </svg>
     </button>
 
-    <!-- Player Stats Card -->
+    <!-- Player badge -->
     <div id="player-card" class="player-card"></div>
 
-    <div class="max-w-6xl mx-auto px-4 pt-8 pb-24 md:py-12 md:pb-24">
-        <!-- HEADER -->
-        <header class="mb-10 fade-in pr-14 md:pr-0">
-            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+    <!-- TOP BAR -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+                        <polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/>
+                    </svg>
+                </span>
                 <div>
-                    <p class="text-xs sm:text-sm uppercase tracking-widest mb-2" style="color: var(--accent);">Daily Progress of Shivam</p>
-                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">Solo Leveling ⚔️</h1>
-                </div>
-                <div class="flex flex-col md:flex-row md:flex-wrap md:items-center gap-4 w-full md:w-auto">
-                    <div class="flex items-center justify-between md:justify-end gap-4">
-                        <div class="text-left md:text-right">
-                            <p class="text-sm" style="color: var(--muted);" id="current-date"></p>
-                            <p class="text-xl sm:text-2xl font-bold font-['Space_Grotesk']" id="greeting"></p>
-                        </div>
-                        <button type="button" id="btn-add-habit" class="add-btn shrink-0">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2.5" stroke-linecap="round">
-                                <line x1="12" y1="5" x2="12" y2="19"></line>
-                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                            </svg>
-                            Add Habit
-                        </button>
-                    </div>
-
-                    <!-- Backup buttons -->
-                    <div class="grid grid-cols-3 sm:flex sm:flex-wrap gap-2">
-                        <button type="button" id="btn-save-today" class="add-btn justify-center text-xs sm:text-sm px-2 sm:px-3 py-2.5" style="background: #4a5b6b;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                <polyline points="7 10 12 15 17 10" />
-                                <line x1="12" y1="15" x2="12" y2="3" />
-                            </svg>
-                            <span class="truncate">Save Today</span>
-                        </button>
-
-                        <button type="button" id="btn-export-all" class="add-btn justify-center text-xs sm:text-sm px-2 sm:px-3 py-2.5" style="background: #4a5b6b;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0">
-                                <path d="M21 12v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                <polyline points="7 10 12 5 17 10" />
-                                <line x1="12" y1="15" x2="12" y2="5" />
-                            </svg>
-                            <span class="truncate">Export All</span>
-                        </button>
-
-                        <button type="button" id="btn-import-all" class="add-btn justify-center text-xs sm:text-sm px-2 sm:px-3 py-2.5" style="background: #4a5b6b;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0">
-                                <path d="M21 12v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                <polyline points="7 14 12 9 17 14" />
-                                <line x1="12" y1="9" x2="12" y2="21" />
-                            </svg>
-                            <span class="truncate">Import All</span>
-                        </button>
-                        <input type="file" id="import-file-input" accept=".json" style="display: none;">
-                    </div>
+                    <p class="brand-title">Solo Leveling</p>
+                    <p class="brand-sub">Habit &amp; goal tracker</p>
                 </div>
             </div>
-        </header>
 
-        <!-- STATS ROW -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+            <div class="topbar-actions" role="group" aria-label="Data backup">
+                <button type="button" id="btn-save-today" class="btn btn-ghost btn-sm" title="Save today's backup">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span class="btn-label">Save Today</span>
+                </button>
+                <button type="button" id="btn-export-all" class="btn btn-ghost btn-sm" title="Export all data">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+                        <path d="M21 12v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 5 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="5" />
+                    </svg>
+                    <span class="btn-label">Export All</span>
+                </button>
+                <button type="button" id="btn-import-all" class="btn btn-ghost btn-sm" title="Import a backup">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+                        <path d="M21 12v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 14 12 9 17 14" />
+                        <line x1="12" y1="9" x2="12" y2="21" />
+                    </svg>
+                    <span class="btn-label">Import</span>
+                </button>
+                <input type="file" id="import-file-input" accept=".json" style="display: none;">
+            </div>
+        </div>
+    </header>
+
+    <main class="page">
+        <!-- PAGE HEADER -->
+        <section class="page-head fade-in">
+            <div>
+                <p class="eyebrow" id="current-date"></p>
+                <h1 class="page-title" id="greeting"></h1>
+                <p class="page-sub">Daily progress of Shivam</p>
+            </div>
+            <button type="button" id="btn-add-habit" class="add-btn shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Add Habit
+            </button>
+        </section>
+
+        <!-- STATS -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10" aria-label="Summary">
             <div class="stat-card p-5 slide-up stagger-1" style="opacity: 0;">
-                <p class="text-xs uppercase tracking-wider mb-1" style="color: var(--muted);">Today</p>
-                <p class="text-3xl font-bold" id="today-completed">0/0</p>
+                <p class="stat-label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    Today
+                </p>
+                <p class="stat-value" id="today-completed">0/0</p>
                 <div class="mt-3 h-1.5 rounded-full overflow-hidden" style="background: var(--border);">
                     <div class="h-full rounded-full transition-all duration-500"
-                        style="background: var(--accent); width: 0%;" id="today-progress"></div>
+                        style="background: var(--success); width: 0%;" id="today-progress"></div>
                 </div>
             </div>
             <div class="stat-card p-5 slide-up stagger-2" style="opacity: 0;">
-                <p class="text-xs uppercase tracking-wider mb-1" style="color: var(--muted);">Best Streak</p>
-                <p class="text-3xl font-bold" id="best-streak">0</p>
-                <p class="text-xs mt-1" style="color: var(--muted);">days</p>
+                <p class="stat-label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                    Best streak
+                </p>
+                <p class="stat-value" id="best-streak">0</p>
+                <p class="stat-note">days in a row</p>
             </div>
             <div class="stat-card p-5 slide-up stagger-3" style="opacity: 0;">
-                <p class="text-xs uppercase tracking-wider mb-1" style="color: var(--muted);">This Week</p>
-                <p class="text-3xl font-bold" id="week-completion">0%</p>
-                <p class="text-xs mt-1" style="color: var(--muted);">completion rate</p>
+                <p class="stat-label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    This week
+                </p>
+                <p class="stat-value" id="week-completion">0%</p>
+                <p class="stat-note">completion rate</p>
             </div>
             <div class="stat-card p-5 slide-up stagger-4" style="opacity: 0;">
-                <p class="text-xs uppercase tracking-wider mb-1" style="color: var(--muted);">Total Habits</p>
-                <p class="text-3xl font-bold" id="total-habits">0</p>
-                <p class="text-xs mt-1" style="color: var(--muted);">being tracked</p>
+                <p class="stat-label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                    Habits
+                </p>
+                <p class="stat-value" id="total-habits">0</p>
+                <p class="stat-note">being tracked</p>
             </div>
-        </div>
+        </section>
 
-        <!-- ACHIEVEMENTS SECTION -->
-        <div class="mb-8 slide-up">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="text-xl font-bold flex items-center gap-2">
-                    <span>🏆</span> Achievements
-                </h2>
-                <span class="text-sm text-muted" id="achievement-count">0/12 unlocked</span>
-            </div>
-            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2" id="achievements-container"></div>
-        </div>
-
-        <!-- WEEKLY CHARTS SECTION -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10 slide-up" style="opacity: 0; animation-delay: 0.45s;">
-            <div class="chart-card flex flex-col items-center">
-                <h3 class="text-sm uppercase tracking-wider mb-2" style="color: var(--accent);">Today's split</h3>
-                <div class="w-full max-w-[160px] mx-auto aspect-square">
-                    <canvas id="pieChart" width="160" height="160"></canvas>
-                </div>
-                <p class="text-xs mt-2" style="color: var(--muted);">completed vs remaining</p>
-            </div>
-            <div class="chart-card flex flex-col items-center">
-                <h3 class="text-sm uppercase tracking-wider mb-2" style="color: var(--accent);">This week</h3>
-                <div class="w-full h-[130px]">
-                    <canvas id="barChart" width="200" height="130"></canvas>
-                </div>
-                <p class="text-xs mt-1" style="color: var(--muted);">completed per day</p>
-            </div>
-            <div class="chart-card flex flex-col items-center">
-                <h3 class="text-sm uppercase tracking-wider mb-2" style="color: var(--accent);">Trend (7d)</h3>
-                <div class="w-full h-[130px]">
-                    <canvas id="lineChart" width="200" height="130"></canvas>
-                </div>
-                <p class="text-xs mt-1" style="color: var(--muted);">daily completion %</p>
-            </div>
-        </div>
-
-        <!-- MONTHLY VIEW SECTION -->
-        <div class="mb-8 slide-up" style="opacity: 0; animation-delay: 0.48s;">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-                <h2 class="text-xl font-bold flex items-center gap-2">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                    </svg>
-                    Monthly Overview
-                </h2>
-                <div class="flex gap-2">
-                    <select id="monthSelector" class="month-selector">
-                        <option value="">Select Month</option>
-                    </select>
-                    <button type="button" id="btn-export-month" class="add-btn" style="background: #4a5b6b; padding: 8px 16px;">
-                        📥 Export Month
+        <!-- WORK AREA: GOALS / HABITS -->
+        <section aria-label="Goals and habits">
+            <div class="mb-6">
+                <div class="segmented" role="group" aria-label="View">
+                    <button type="button" id="tab-goals" style="background: var(--accent); color: var(--bg);">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                        Goals
+                    </button>
+                    <button type="button" id="tab-habits" style="background: var(--bg-secondary); color: var(--fg);">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                        Habits
                     </button>
                 </div>
             </div>
 
-            <!-- Monthly Stats Cards -->
-            <div id="monthlyStats" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4" style="display: none;">
-                <div class="month-stats">
-                    <p class="text-xs text-muted mb-1">Days Completed</p>
-                    <p class="text-2xl font-bold" id="monthDaysCompleted">0</p>
-                </div>
-                <div class="month-stats">
-                    <p class="text-xs text-muted mb-1">Completion Rate</p>
-                    <p class="text-2xl font-bold" id="monthCompletionRate">0%</p>
-                </div>
-                <div class="month-stats">
-                    <p class="text-xs text-muted mb-1">Best Day</p>
-                    <p class="text-2xl font-bold" id="monthBestDay">-</p>
-                </div>
-                <div class="month-stats">
-                    <p class="text-xs text-muted mb-1">Total Check-ins</p>
-                    <p class="text-2xl font-bold" id="monthTotalCheckins">0</p>
-                </div>
-            </div>
-
-            <!-- MONTHLY CHARTS SECTION -->
-            <div id="monthlyChartsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6" style="display: none;">
-                <div class="chart-card flex flex-col items-center">
-                    <h3 class="text-sm uppercase tracking-wider mb-2" style="color: var(--accent);">Monthly split</h3>
-                    <div class="w-full max-w-[160px] mx-auto aspect-square">
-                        <canvas id="monthlyPieChart" width="160" height="160"></canvas>
+            <!-- GOALS -->
+            <div id="goals-section" style="display: block;">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title">Long-term goals</h2>
+                        <p class="section-sub">Link daily habits to a goal and it fills itself in.</p>
                     </div>
-                    <p class="text-xs mt-2" style="color: var(--muted);" id="monthlyPieLabel">completed vs missed</p>
-                </div>
-                <div class="chart-card flex flex-col items-center">
-                    <h3 class="text-sm uppercase tracking-wider mb-2" style="color: var(--accent);">Habit frequency</h3>
-                    <div class="w-full h-[130px]">
-                        <canvas id="monthlyBarChart" width="200" height="130"></canvas>
-                    </div>
-                    <p class="text-xs mt-1" style="color: var(--muted);">completions per habit</p>
-                </div>
-                <div class="chart-card flex flex-col items-center">
-                    <h3 class="text-sm uppercase tracking-wider mb-2" style="color: var(--accent);">Daily trend</h3>
-                    <div class="w-full h-[130px]">
-                        <canvas id="monthlyLineChart" width="200" height="130"></canvas>
-                    </div>
-                    <p class="text-xs mt-1" style="color: var(--muted);">completions per day</p>
-                </div>
-            </div>
-
-            <!-- Monthly Calendar -->
-            <div id="monthCalendar" class="grid grid-cols-7 gap-1 p-4"
-                style="background: var(--card); border-radius: 16px; border: 1px solid var(--border);"></div>
-        </div>
-
-        <!-- TABS: GOALS / HABITS -->
-        <div class="flex gap-2 mb-6 slide-up" style="opacity: 0; animation-delay: 0.5s;">
-            <button type="button" id="tab-goals" class="px-6 py-3 rounded-lg font-semibold transition-all"
-                style="background: var(--accent); color: var(--bg);">
-                🎯 Goals
-            </button>
-            <button type="button" id="tab-habits" class="px-6 py-3 rounded-lg font-semibold transition-all"
-                style="background: var(--bg-secondary); color: var(--fg);">
-                ⚔️ Habits
-            </button>
-        </div>
-
-        <!-- GOALS SECTION -->
-        <div id="goals-section" style="display: block;">
-            <div class="flex items-center justify-between mb-6">
-                <h2 class="text-xl font-bold">Long-Term Goals</h2>
-                <button type="button" id="btn-add-goal" class="add-btn">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                    </svg>
-                    Add Goal
-                </button>
-            </div>
-            <div class="space-y-4" id="goals-container"></div>
-            <div class="text-center py-20 slide-up" id="empty-goals-state" style="opacity: 0; animation-delay: 0.6s; display: none;">
-                <div class="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style="background: var(--accent-dim);">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 2"/>
-                    </svg>
-                </div>
-                <h3 class="text-xl font-bold mb-2">No goals yet</h3>
-                <p style="color: var(--muted);" class="mb-6">Set your long-term goals and track progress</p>
-                <button type="button" id="btn-empty-add-goal" class="add-btn mx-auto">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                    </svg>
-                    Create Your First Goal
-                </button>
-            </div>
-        </div>
-
-        <!-- HABITS SECTION -->
-        <div id="habits-section" style="display: none;">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 slide-up" style="opacity: 0; animation-delay: 0.5s;">
-                <div class="flex items-center justify-between sm:justify-start gap-3 sm:gap-4">
-                    <button type="button" id="btn-prev-week" class="add-btn" style="background: #4a5b6b; padding: 10px 16px;" aria-label="Previous week">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="15 18 9 12 15 6"></polyline>
+                    <button type="button" id="btn-add-goal" class="add-btn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
                         </svg>
+                        Add Goal
                     </button>
-                    <h2 class="text-lg sm:text-xl font-bold text-center whitespace-nowrap" id="week-label">This Week</h2>
-                    <button type="button" id="btn-next-week" class="add-btn" style="background: #4a5b6b; padding: 10px 16px;" aria-label="Next week">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="9 18 15 12 9 6"></polyline>
+                </div>
+                <div class="grid gap-4 lg:grid-cols-2 items-start" id="goals-container"></div>
+                <div class="empty-card slide-up" id="empty-goals-state" style="opacity: 0; animation-delay: 0.3s; display: none;">
+                    <div class="empty-icon">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-1">No goals yet</h3>
+                    <p style="color: var(--muted);" class="mb-6 text-sm">Set a long-term goal and track your progress toward it.</p>
+                    <button type="button" id="btn-empty-add-goal" class="add-btn mx-auto">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
                         </svg>
+                        Create your first goal
                     </button>
                 </div>
-                <div class="grid grid-cols-7 gap-1.5 sm:flex sm:gap-2 w-full sm:w-auto" id="week-days"></div>
             </div>
 
-            <div class="space-y-4" id="habits-container"></div>
-
-            <div class="text-center py-20 slide-up" style="opacity: 0; animation-delay: 0.6s; display: none;" id="empty-state">
-                <div class="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style="background: var(--accent-dim);">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round">
-                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-                    </svg>
+            <!-- HABITS -->
+            <div id="habits-section" style="display: none;">
+                <div class="section-head flex-col sm:flex-row items-stretch sm:items-center slide-up" style="opacity: 0; animation-delay: 0.1s;">
+                    <div class="flex items-center justify-between sm:justify-start gap-2">
+                        <button type="button" id="btn-prev-week" class="btn btn-ghost btn-icon" aria-label="Previous week">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="15 18 9 12 15 6"></polyline>
+                            </svg>
+                        </button>
+                        <h2 class="text-base font-semibold text-center whitespace-nowrap min-w-[110px]" id="week-label">This Week</h2>
+                        <button type="button" id="btn-next-week" class="btn btn-ghost btn-icon" aria-label="Next week">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1.5 sm:flex sm:gap-2 w-full sm:w-auto" id="week-days"></div>
                 </div>
-                <h3 class="text-xl font-bold mb-2">No habits yet</h3>
-                <p style="color: var(--muted);" class="mb-6">Start building better habits today</p>
-                <button type="button" id="btn-empty-add-habit" class="add-btn mx-auto">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                    </svg>
-                    Create Your First Habit
-                </button>
+
+                <div class="grid gap-4 lg:grid-cols-2 items-start" id="habits-container"></div>
+
+                <div class="empty-card slide-up" style="opacity: 0; animation-delay: 0.3s; display: none;" id="empty-state">
+                    <div class="empty-icon">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-1">No habits yet</h3>
+                    <p style="color: var(--muted);" class="mb-6 text-sm">Start building better habits today.</p>
+                    <button type="button" id="btn-empty-add-habit" class="add-btn mx-auto">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Create your first habit
+                    </button>
+                </div>
             </div>
-        </div>
-    </div>
+        </section>
+
+        <!-- INSIGHTS -->
+        <section class="insights" aria-label="Insights">
+            <div class="section-head">
+                <h2 class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    Insights
+                </h2>
+            </div>
+
+            <!-- Weekly charts -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="chart-card flex flex-col items-center">
+                    <h3 class="chart-title">Today</h3>
+                    <div class="w-full max-w-[150px] mx-auto aspect-square">
+                        <canvas id="pieChart" width="150" height="150"></canvas>
+                    </div>
+                    <p class="text-xs mt-3" style="color: var(--muted);">completed vs remaining</p>
+                </div>
+                <div class="chart-card flex flex-col items-center">
+                    <h3 class="chart-title">This week</h3>
+                    <div class="w-full h-[150px]">
+                        <canvas id="barChart" width="200" height="150"></canvas>
+                    </div>
+                    <p class="text-xs mt-3" style="color: var(--muted);">completed per day</p>
+                </div>
+                <div class="chart-card flex flex-col items-center">
+                    <h3 class="chart-title">7-day trend</h3>
+                    <div class="w-full h-[150px]">
+                        <canvas id="lineChart" width="200" height="150"></canvas>
+                    </div>
+                    <p class="text-xs mt-3" style="color: var(--muted);">daily completion %</p>
+                </div>
+            </div>
+
+            <!-- Achievements -->
+            <div class="panel mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="section-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                        Achievements
+                    </h3>
+                    <span class="text-sm text-muted" id="achievement-count">0/12 unlocked</span>
+                </div>
+                <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2" id="achievements-container"></div>
+            </div>
+
+            <!-- Monthly overview -->
+            <div>
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+                    <h3 class="section-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        Monthly overview
+                    </h3>
+                    <div class="flex gap-2">
+                        <select id="monthSelector" class="month-selector" aria-label="Select month">
+                            <option value="">Select Month</option>
+                        </select>
+                        <button type="button" id="btn-export-month" class="btn btn-ghost btn-sm">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Export month
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Monthly stats -->
+                <div id="monthlyStats" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4" style="display: none;">
+                    <div class="month-stats">
+                        <p class="stat-label">Days completed</p>
+                        <p class="stat-value" id="monthDaysCompleted">0</p>
+                    </div>
+                    <div class="month-stats">
+                        <p class="stat-label">Completion rate</p>
+                        <p class="stat-value" id="monthCompletionRate">0%</p>
+                    </div>
+                    <div class="month-stats">
+                        <p class="stat-label">Best day</p>
+                        <p class="stat-value" id="monthBestDay">-</p>
+                    </div>
+                    <div class="month-stats">
+                        <p class="stat-label">Total check-ins</p>
+                        <p class="stat-value" id="monthTotalCheckins">0</p>
+                    </div>
+                </div>
+
+                <!-- Monthly charts -->
+                <div id="monthlyChartsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4" style="display: none;">
+                    <div class="chart-card flex flex-col items-center">
+                        <h3 class="chart-title">Monthly split</h3>
+                        <div class="w-full max-w-[150px] mx-auto aspect-square">
+                            <canvas id="monthlyPieChart" width="150" height="150"></canvas>
+                        </div>
+                        <p class="text-xs mt-3" style="color: var(--muted);" id="monthlyPieLabel">completed vs missed</p>
+                    </div>
+                    <div class="chart-card flex flex-col items-center">
+                        <h3 class="chart-title">Habit frequency</h3>
+                        <div class="w-full h-[150px]">
+                            <canvas id="monthlyBarChart" width="200" height="150"></canvas>
+                        </div>
+                        <p class="text-xs mt-3" style="color: var(--muted);">completions per habit</p>
+                    </div>
+                    <div class="chart-card flex flex-col items-center">
+                        <h3 class="chart-title">Daily trend</h3>
+                        <div class="w-full h-[150px]">
+                            <canvas id="monthlyLineChart" width="200" height="150"></canvas>
+                        </div>
+                        <p class="text-xs mt-3" style="color: var(--muted);">completions per day</p>
+                    </div>
+                </div>
+
+                <!-- Calendar -->
+                <div id="monthCalendar" class="grid grid-cols-7 gap-1 calendar-grid"></div>
+            </div>
+        </section>
+    </main>
 
     <!-- ADD HABIT MODAL -->
     <div class="modal-overlay" id="modal">
         <div class="modal">
-            <h3 class="text-2xl font-bold mb-6">New Habit</h3>
+            <h3 class="text-2xl font-bold mb-6" id="habit-modal-title">New Habit</h3>
             <form id="add-habit-form">
                 <div class="mb-4">
                     <label class="block text-sm mb-2" style="color: var(--muted);">Habit Name</label>
@@ -393,8 +423,12 @@
                     </div>
                 </div>
 
+                <div class="mb-4" id="habit-goal-picker-row">
+                    <label class="block text-sm mb-1" style="color: var(--muted);">Counts toward goals (optional)</label>
+                    <div id="habit-goal-picker" class="link-picker"></div>
+                </div>
                 <!-- PROGRESSIVE DIFFICULTY TOGGLE -->
-                <div class="mb-4">
+                <div class="mb-4" id="progressive-toggle-row">
                     <div class="flex items-center justify-between">
                         <label class="text-sm" style="color: var(--muted);">Progressive Difficulty</label>
                         <label class="toggle-switch">
@@ -446,7 +480,7 @@
                 <div class="flex gap-3 mt-4">
                     <button type="button" id="habit-modal-cancel" class="flex-1 py-3 rounded-xl font-semibold transition-all"
                         style="background: var(--bg-secondary); border: 1px solid var(--border);">Cancel</button>
-                    <button type="submit" class="flex-1 py-3 rounded-xl font-semibold transition-all"
+                    <button type="submit" id="habit-modal-submit" class="flex-1 py-3 rounded-xl font-semibold transition-all"
                         style="background: var(--accent); color: var(--bg);">Add Habit</button>
                 </div>
             </form>
@@ -499,20 +533,20 @@
                     <div>
                         <label class="block text-sm mb-2" style="color: var(--muted);">Category</label>
                         <select id="goal-category" class="input-field">
-                            <option value="personal">👤 Personal</option>
-                            <option value="career">💼 Career</option>
-                            <option value="health">💪 Health</option>
-                            <option value="learning">📚 Learning</option>
-                            <option value="financial">💰 Financial</option>
-                            <option value="other">⭐ Other</option>
+                            <option value="personal">Personal</option>
+                            <option value="career">Career</option>
+                            <option value="health">Health</option>
+                            <option value="learning">Learning</option>
+                            <option value="financial">Financial</option>
+                            <option value="other">Other</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-sm mb-2" style="color: var(--muted);">Priority</label>
                         <select id="goal-priority" class="input-field">
-                            <option value="high">🔴 High</option>
-                            <option value="medium">🟡 Medium</option>
-                            <option value="low">🟢 Low</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
                         </select>
                     </div>
                 </div>
@@ -530,6 +564,11 @@
                     <label class="block text-sm mb-2" style="color: var(--muted);">Target Date (optional)</label>
                     <input type="date" class="input-field" id="goal-target-date">
                 </div>
+                <div class="mb-4">
+                    <label class="block text-sm mb-1" style="color: var(--muted);">Daily habits that feed this goal (optional)</label>
+                    <p class="text-xs mb-2" style="color: var(--muted);">Each check-in adds progress automatically.</p>
+                    <div id="goal-habit-picker" class="link-picker"></div>
+                </div>
                 <div class="flex gap-3 mt-6">
                     <button type="button" id="goal-modal-cancel" class="flex-1 py-3 rounded-xl font-semibold transition-all"
                         style="background: var(--bg-secondary); border: 1px solid var(--border);">Cancel</button>
@@ -540,6 +579,20 @@
         </div>
     </div>
 
+    <!-- LINK HABITS TO GOAL MODAL -->
+    <div class="modal-overlay" id="link-modal">
+        <div class="modal">
+            <h3 class="text-2xl font-bold mb-2">Link habits</h3>
+            <p class="text-sm mb-4" id="link-modal-goal" style="color: var(--muted);"></p>
+            <div id="link-habit-picker" class="link-picker mb-4"></div>
+            <div class="flex gap-3 mt-4">
+                <button type="button" id="link-modal-cancel" class="flex-1 py-3 rounded-xl font-semibold transition-all"
+                    style="background: var(--bg-secondary); border: 1px solid var(--border);">Cancel</button>
+                <button type="button" id="link-modal-save" class="flex-1 py-3 rounded-xl font-semibold transition-all"
+                    style="background: var(--accent); color: var(--bg);">Save</button>
+            </div>
+        </div>
+    </div>
     <!-- CROP PHOTO MODAL -->
     <div class="crop-modal" id="crop-modal">
         <div class="crop-container">

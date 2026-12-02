@@ -1,10 +1,10 @@
-import { state, getProfilePhoto, setProfilePhoto } from '../core/state.js';
+import { state, getProfilePhoto, setProfilePhoto, escapeHtml } from '../core/state.js';
 import {
     ACHIEVEMENTS,
-    LEVEL_ICONS,
     LEVEL_THRESHOLDS,
     LEVEL_TITLES,
-    getTierForLevel
+    getTierForLevel,
+    getXpProgress
 } from '../features/gamification.js';
 
 const cropState = {
@@ -20,25 +20,22 @@ export function renderPlayerCard() {
 
     const { xp, level, totalCompletions, achievements } = state.player;
     const tier = getTierForLevel(level);
-    const currentLevelXP = LEVEL_THRESHOLDS[level] ?? 0;
-    const nextLevelXP = LEVEL_THRESHOLDS[level + 1] ?? currentLevelXP + 1000;
-    const span = Math.max(1, nextLevelXP - currentLevelXP);
-    const xpProgress = Math.max(0, Math.min(((xp - currentLevelXP) / span) * 100, 100));
-    const xpNeeded = nextLevelXP - xp;
+    const { percent: xpProgress, xpNeeded, isMax } = getXpProgress(xp, level);
     const profilePhoto = getProfilePhoto();
+    const safePhoto = profilePhoto ? escapeHtml(profilePhoto) : '';
 
-    playerCard.style.borderColor = tier.border;
+    playerCard.style.borderColor = 'var(--accent-line)';
     playerCard.style.boxShadow = playerCard.classList.contains('expanded')
-        ? `0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px ${tier.border}40`
-        : `0 4px 20px rgba(0, 0, 0, 0.4), 0 0 15px ${tier.border}30`;
+        ? '0 20px 60px rgba(0, 0, 0, 0.55)'
+        : '0 8px 24px rgba(0, 0, 0, 0.35)';
 
     const avatarMarkup = profilePhoto
-        ? `<img src="${profilePhoto}" alt="Player avatar">`
-        : `<span class="profile-photo-placeholder">${LEVEL_ICONS[level] || '⚔️'}</span>`;
+        ? `<img src="${safePhoto}" alt="Player avatar">`
+        : `<span class="profile-photo-placeholder" title="${escapeHtml(LEVEL_TITLES[level] || 'Hunter')}">${level}</span>`;
 
     const collapsedAvatarMarkup = profilePhoto
-        ? `<img src="${profilePhoto}" alt="Player avatar">`
-        : `${LEVEL_ICONS[level] || '⚔️'}`;
+        ? `<img src="${safePhoto}" alt="Player avatar">`
+        : `<span class="level-pill" title="${escapeHtml(LEVEL_TITLES[level] || 'Hunter')}">${level}</span>`;
 
     playerCard.innerHTML = `
         <span class="player-card-collapsed-icon">${collapsedAvatarMarkup}</span>
@@ -48,7 +45,7 @@ export function renderPlayerCard() {
                 ${avatarMarkup}
                 <input type="file" id="profile-photo-input" accept="image/*">
                 <div class="profile-photo-menu">
-                    <button type="button" data-action="upload-photo">📷 Upload</button>
+                    <button type="button" data-action="upload-photo">Upload</button>
                     ${profilePhoto ? '<button type="button" class="remove-btn" data-action="remove-photo">✕</button>' : ''}
                 </div>
             </div>
@@ -61,10 +58,10 @@ export function renderPlayerCard() {
         <div class="player-card-content">
             <div class="player-xp-row">
                 <span>${xp} XP</span>
-                <span>${xpNeeded > 0 ? `${xpNeeded} to next` : 'MAX'}</span>
+                <span>${isMax ? 'MAX' : `${xpNeeded} to next`}</span>
             </div>
             <div class="player-xp-bar">
-                <div class="player-xp-fill" style="width: ${xpProgress}%; background: linear-gradient(90deg, ${tier.border}, #00ffcc);"></div>
+                <div class="player-xp-fill" style="width: ${xpProgress}%; background: linear-gradient(90deg, var(--accent), var(--accent-2));"></div>
             </div>
             <div class="player-stats">
                 <div class="player-stat">⚔️ <span>${totalCompletions}</span></div>
@@ -84,7 +81,7 @@ export function renderAchievements() {
         const unlocked = state.player.achievements.includes(achievement.id);
         return `
             <div class="relative group">
-                <div class="text-center p-2 rounded-lg transition-all ${unlocked ? 'bg-accent-dim' : 'opacity-30 grayscale'}"
+                <div class="ach-tile ${unlocked ? 'unlocked' : 'locked'}"
                      title="${achievement.desc}">
                     <span class="text-2xl">${achievement.emoji}</span>
                     <p class="text-xs mt-1 truncate">${achievement.name}</p>
@@ -118,6 +115,23 @@ export function showFloatingXP(amount, reason) {
     `;
     document.body.appendChild(xpDiv);
     setTimeout(() => xpDiv.remove(), 1500);
+}
+
+/** Small toast for a habit check-in that moved a linked goal, e.g. "+1 walks toward Lose weight". */
+export function showGoalProgress({ goalName, amount, unit }, index = 0) {
+    const div = document.createElement('div');
+    div.className = 'xp-float';
+    div.style.left = `${20 + index * 15}%`;
+    div.style.bottom = `${80 + index * 40}px`;
+    const sign = amount >= 0 ? '+' : '';
+    div.innerHTML = `
+        <div class="text-center">
+            <div class="font-bold">${sign}${amount} ${escapeHtml(unit)}</div>
+            <div class="text-xs">${escapeHtml(goalName)}</div>
+        </div>
+    `;
+    document.body.appendChild(div);
+    setTimeout(() => div.remove(), 1800);
 }
 
 export function showLevelUp(oldLevel, newLevel) {
@@ -159,7 +173,8 @@ export function createConfetti(count) {
         confetti.className = 'confetti';
         confetti.style.left = `${Math.random() * 100}%`;
         confetti.style.top = '-10px';
-        confetti.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        // Teal tones only, to match the single-accent theme.
+        confetti.style.background = `hsl(${160 + Math.random() * 20}, 100%, ${45 + Math.random() * 20}%)`;
         const size = `${Math.random() * 10 + 5}px`;
         confetti.style.width = size;
         confetti.style.height = size;

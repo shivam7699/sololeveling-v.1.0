@@ -2,6 +2,7 @@ import {
     state,
     saveHabits,
     saveGoals,
+    saveLinks,
     savePlayer,
     getProfilePhoto,
     setProfilePhoto,
@@ -10,6 +11,12 @@ import {
 } from '../core/state.js';
 import { MONTH_NAMES, toLocalDateKey } from '../core/dates.js';
 import { calculateLevel } from './gamification.js';
+import { getGoalCurrent } from './goals.js';
+
+/** Goals as saved in backups: includes the derived currentValue for readability. */
+function exportGoals() {
+    return state.goals.map(goal => ({ ...goal, currentValue: getGoalCurrent(goal) }));
+}
 
 export function downloadJSON(filename, payload) {
     const data = JSON.stringify(payload, null, 2);
@@ -32,7 +39,8 @@ export function buildTodayBackup(statsSummary) {
         totalHabits: state.habits.length,
         completedToday: state.habits.filter(h => (h.completedDates || []).includes(today)).length,
         habits: state.habits,
-        goals: state.goals,
+        goals: exportGoals(),
+        links: state.links,
         player: state.player,
         stats: statsSummary
     };
@@ -64,7 +72,8 @@ export function buildFullExport() {
         monthsOfData: Object.keys(dataByMonth),
         monthlyData: dataByMonth,
         rawHabits: state.habits,
-        rawGoals: state.goals
+        rawGoals: exportGoals(),
+        rawLinks: state.links
     };
 
     return {
@@ -91,9 +100,23 @@ export function buildMonthExport(month, statsSummary) {
     return { filename: `myhabbit_${month}_summary.json`, payload };
 }
 
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const DATA_IMAGE_RE = /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/;
+const VALID_MILESTONES = [25, 50, 75, 100];
+
+const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+
+/** True for a real calendar date in YYYY-MM-DD form (rejects e.g. 2025-13-45). */
+function isValidDateKey(value) {
+    if (typeof value !== 'string' || !DATE_RE.test(value)) return false;
+    const [y, m, d] = value.split('-').map(Number);
+    const date = new Date(y, m - 1, d);
+    return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
+}
+
 function sanitizeHabit(raw) {
     const completedDates = Array.isArray(raw.completedDates)
-        ? raw.completedDates.filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d))
+        ? raw.completedDates.filter(isValidDateKey)
         : [];
 
     const habit = {
@@ -108,7 +131,8 @@ function sanitizeHabit(raw) {
     if (habit.progressive) {
         habit.startValue = Number.isFinite(Number(raw.startValue)) ? Number(raw.startValue) : 1.0;
         habit.increment = Number.isFinite(Number(raw.increment)) && Number(raw.increment) > 0 ? Number(raw.increment) : 0.5;
-        habit.maxValue = Number.isFinite(Number(raw.maxValue)) ? Number(raw.maxValue) : habit.startValue;
+        const maxValue = Number.isFinite(Number(raw.maxValue)) ? Number(raw.maxValue) : habit.startValue;
+        habit.maxValue = Math.max(maxValue, habit.startValue);
         habit.unit = String(raw.unit || 'units').slice(0, 30);
     }
 
@@ -117,7 +141,11 @@ function sanitizeHabit(raw) {
 
 function sanitizeGoal(raw) {
     const targetValue = Math.max(1, parseInt(raw.targetValue, 10) || 10);
-    const currentValue = Math.max(0, Math.min(targetValue, parseInt(raw.currentValue, 10) || 0));
+    // New backups carry manualAdjustment; older ones only had a manually edited currentValue.
+    const manualAdjustment = Number.isFinite(Number(raw.manualAdjustment)) && raw.manualAdjustment !== null
+        && raw.manualAdjustment !== ''
+        ? Math.round(Number(raw.manualAdjustment) * 100) / 100
+        : Math.max(0, Math.min(targetValue, Number(raw.currentValue) || 0));
     return {
         id: sanitizeId(raw.id),
         name: String(raw.name || 'Goal').slice(0, 100),
@@ -127,9 +155,11 @@ function sanitizeGoal(raw) {
         priority: ['low', 'medium', 'high'].includes(raw.priority) ? raw.priority : 'medium',
         targetValue,
         unit: String(raw.unit || 'units').slice(0, 30),
-        currentValue,
-        milestonesClaimed: Array.isArray(raw.milestonesClaimed) ? raw.milestonesClaimed : [],
-        targetDate: typeof raw.targetDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.targetDate)
+        manualAdjustment,
+        milestonesClaimed: Array.isArray(raw.milestonesClaimed)
+            ? raw.milestonesClaimed.filter(m => VALID_MILESTONES.includes(m))
+            : [],
+        targetDate: isValidDateKey(raw.targetDate)
             ? raw.targetDate
             : null,
         createdAt: raw.createdAt || new Date().toISOString()
@@ -138,16 +168,28 @@ function sanitizeGoal(raw) {
 
 export function validateImportPayload(jsonText) {
     const parsed = JSON.parse(jsonText);
-    if (!parsed || !Array.isArray(parsed.rawHabits)) {
+    if (!parsed || typeof parsed !== 'object') {
         throw new Error('Invalid file format. Missing rawHabits array.');
     }
-    return parsed;
+    // Full exports use rawHabits/rawGoals; the daily 'Save Today' backup uses habits/goals.
+    const rawHabits = Array.isArray(parsed.rawHabits) ? parsed.rawHabits : parsed.habits;
+    const rawGoals = Array.isArray(parsed.rawGoals) ? parsed.rawGoals : parsed.goals;
+    const rawLinks = Array.isArray(parsed.rawLinks) ? parsed.rawLinks : parsed.links;
+    if (!Array.isArray(rawHabits)) {
+        throw new Error('Invalid file format. Missing rawHabits array.');
+    }
+    return {
+        ...parsed,
+        rawHabits: rawHabits.filter(isObject),
+        rawGoals: Array.isArray(rawGoals) ? rawGoals.filter(isObject) : undefined,
+        rawLinks: Array.isArray(rawLinks) ? rawLinks.filter(isObject) : undefined
+    };
 }
 
 export function applyImportData(importedData) {
     const existingHabitMap = new Map(state.habits.map(h => [h.id, h]));
 
-    importedData.rawHabits.forEach(rawHabit => {
+    (importedData.rawHabits || []).filter(isObject).forEach(rawHabit => {
         const clean = sanitizeHabit(rawHabit);
         const existing = existingHabitMap.get(clean.id);
         if (existing) {
@@ -161,12 +203,32 @@ export function applyImportData(importedData) {
 
     if (Array.isArray(importedData.rawGoals)) {
         const existingGoalIds = new Set(state.goals.map(g => g.id));
-        importedData.rawGoals.forEach(rawGoal => {
+        importedData.rawGoals.filter(isObject).forEach(rawGoal => {
             const clean = sanitizeGoal(rawGoal);
             if (!existingGoalIds.has(clean.id)) {
                 state.goals.push(clean);
                 existingGoalIds.add(clean.id);
             }
+        });
+    }
+
+    if (Array.isArray(importedData.rawLinks)) {
+        const goalIds = new Set(state.goals.map(g => g.id));
+        const habitIds = new Set(state.habits.map(h => h.id));
+        const have = new Set(state.links.map(l => `${l.goalId}|${l.habitId}`));
+        importedData.rawLinks.filter(isObject).forEach(raw => {
+            const goalId = sanitizeId(raw.goalId);
+            const habitId = sanitizeId(raw.habitId);
+            const key = `${goalId}|${habitId}`;
+            if (!goalIds.has(goalId) || !habitIds.has(habitId) || have.has(key)) return;
+            have.add(key);
+            const amount = Number(raw.amountPerCompletion);
+            state.links.push({
+                goalId,
+                habitId,
+                amountPerCompletion: Number.isFinite(amount) && amount > 0 ? Math.round(amount * 100) / 100 : 1,
+                startDate: isValidDateKey(raw.startDate) ? raw.startDate : toLocalDateKey()
+            });
         });
     }
 
@@ -189,7 +251,7 @@ export function applyImportData(importedData) {
         }
     }
 
-    if (typeof importedData.profilePhoto === 'string' && importedData.profilePhoto.startsWith('data:image/')) {
+    if (typeof importedData.profilePhoto === 'string' && DATA_IMAGE_RE.test(importedData.profilePhoto)) {
         if (!getProfilePhoto()) {
             setProfilePhoto(importedData.profilePhoto);
         }
@@ -197,6 +259,7 @@ export function applyImportData(importedData) {
 
     saveHabits();
     saveGoals();
+    saveLinks();
     savePlayer();
 
     return {

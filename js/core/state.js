@@ -1,8 +1,10 @@
 import { toLocalDateKey } from './dates.js';
+import { calculateLevel } from './levels.js';
 
 const STORAGE_KEYS = {
     habits: 'habits',
     goals: 'goals',
+    links: 'goalHabitLinks',
     xp: 'playerXP',
     level: 'playerLevel',
     achievements: 'achievements',
@@ -38,6 +40,7 @@ function createDefaultPlayer() {
 export const state = {
     habits: [],
     goals: [],
+    links: [], // { goalId, habitId, amountPerCompletion, startDate }
     player: createDefaultPlayer(),
     selectedWeekOffset: 0,
     activeTab: 'goals'
@@ -49,11 +52,25 @@ export function loadState() {
     state.habits = Array.isArray(rawHabits) ? rawHabits : [];
 
     const rawGoals = readJSON(STORAGE_KEYS.goals, []);
-    state.goals = Array.isArray(rawGoals) ? rawGoals : [];
+    state.goals = (Array.isArray(rawGoals) ? rawGoals : []).filter(g => g && typeof g === 'object');
+    state.goals.forEach(migrateGoal);
+
+    const rawLinks = readJSON(STORAGE_KEYS.links, []);
+    const goalIds = new Set(state.goals.map(g => g.id));
+    const habitIds = new Set(state.habits.map(h => h.id));
+    const seen = new Set();
+    state.links = (Array.isArray(rawLinks) ? rawLinks : []).filter(l => {
+        if (!l || !goalIds.has(l.goalId) || !habitIds.has(l.habitId)) return false;
+        const key = `${l.goalId}|${l.habitId}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        if (!(Number(l.amountPerCompletion) > 0)) l.amountPerCompletion = 1;
+        if (typeof l.startDate !== 'string') l.startDate = toLocalDateKey();
+        return true;
+    });
 
     const rawAchievements = readJSON(STORAGE_KEYS.achievements, []);
     const xp = Math.max(0, parseInt(localStorage.getItem(STORAGE_KEYS.xp), 10) || 0);
-    const level = Math.max(1, parseInt(localStorage.getItem(STORAGE_KEYS.level), 10) || 1);
     const totalCompletions = Math.max(
         0,
         parseInt(localStorage.getItem(STORAGE_KEYS.totalCompletions), 10) || 0
@@ -61,7 +78,8 @@ export function loadState() {
 
     state.player = {
         xp,
-        level,
+        // The level is always derived from XP so the two can never disagree.
+        level: calculateLevel(xp),
         achievements: Array.isArray(rawAchievements) ? rawAchievements : [],
         totalCompletions,
         dailyBonusClaimed: localStorage.getItem(STORAGE_KEYS.dailyBonusClaimed) === 'true',
@@ -75,6 +93,22 @@ export function saveHabits() {
 
 export function saveGoals() {
     localStorage.setItem(STORAGE_KEYS.goals, JSON.stringify(state.goals));
+}
+
+export function saveLinks() {
+    localStorage.setItem(STORAGE_KEYS.links, JSON.stringify(state.links));
+}
+
+/**
+ * Goals used to store a manually edited currentValue. Progress is now derived from linked
+ * habits plus a manual adjustment, so convert old goals once.
+ */
+function migrateGoal(goal) {
+    if (typeof goal.manualAdjustment !== 'number' || !Number.isFinite(goal.manualAdjustment)) {
+        goal.manualAdjustment = Number(goal.currentValue) || 0;
+    }
+    delete goal.currentValue;
+    if (!Array.isArray(goal.milestonesClaimed)) goal.milestonesClaimed = [];
 }
 
 export function savePlayer() {
@@ -110,6 +144,7 @@ export function resetAllState() {
     Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
     state.habits = [];
     state.goals = [];
+    state.links = [];
     state.player = createDefaultPlayer();
     state.selectedWeekOffset = 0;
 }
@@ -117,7 +152,8 @@ export function resetAllState() {
 export function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text == null ? '' : String(text);
-    return div.innerHTML;
+    // innerHTML does not escape quotes, which matters for attribute values.
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 export function generateId() {

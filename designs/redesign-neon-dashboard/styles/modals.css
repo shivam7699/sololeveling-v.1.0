@@ -1,0 +1,363 @@
+/* ==================================================================
+   Modals
+================================================================== */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 5, 3, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal {
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    padding: 28px;
+    width: calc(100% - 32px);
+    max-width: 480px;
+    transform: translateY(12px) scale(0.98);
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-overlay.active .modal {
+    transform: translateY(0) scale(1);
+}
+
+.modal h3 {
+    font-size: 20px;
+    font-weight: 650;
+    margin-top: 0;
+}
+
+.modal label.block {
+    font-weight: 500;
+}
+
+.modal form .flex.gap-3 button,
+.modal #link-modal-cancel,
+.modal #link-modal-save {
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.modal form .flex.gap-3 button[type="submit"],
+.modal #link-modal-save {
+    border: 1px solid transparent;
+}
+
+.modal form .flex.gap-3 button[type="submit"]:hover,
+.modal #link-modal-save:hover {
+    background: var(--accent-hover) !important;
+}
+
+.input-field {
+    width: 100%;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: var(--fg);
+    font-size: 14px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-field::placeholder {
+    color: #566a5c;
+}
+
+.input-field:hover {
+    border-color: var(--border-strong);
+}
+
+.input-field:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-dim), 0 0 14px rgba(114, 255, 138, 0.25);
+}
+
+select.input-field {
+    cursor: pointer;
+}
+
+.input-field[type="number"] {
+    -moz-appearance: textfield;
+}
+
+.input-field[type="number"]::-webkit-outer-spin-button,
+.input-field[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.input-field[type="date"] {
+    color-scheme: dark;
+}
+
+/* ==================================================================
+   Photo crop
+================================================================== */
+.crop-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 5, 3, 0.88);
+    backdrop-filter: blur(6px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 20px;
+}
+
+.crop-modal.active {
+    display: flex;
+}
+
+.crop-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    background: var(--card);
+    padding: 28px;
+    border-radius: 18px;
+    border: 1px solid var(--border-strong);
+    max-width: 440px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+}
+
+.crop-preview {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--accent);
+    background: var(--bg);
+}
+
+.crop-preview img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.crop-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+}
+
+.crop-control {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.crop-control label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.crop-control input[type="range"] {
+    width: 100%;
+    cursor: pointer;
+    accent-color: var(--accent);
+}
+
+.crop-buttons {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.crop-buttons button {
+    flex: 1;
+    padding: 11px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.crop-buttons .cancel-btn {
+    background: var(--bg-secondary);
+    border-color: var(--border);
+    color: var(--fg);
+}
+
+.crop-buttons .cancel-btn:hover {
+    border-color: var(--border-strong);
+}
+
+.crop-buttons .confirm-btn {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.crop-buttons .confirm-btn:hover {
+    background: var(--accent-hover);
+}
+
+/* ==================================================================
+   Entrance animations and game feedback popups
+================================================================== */
+.fade-in {
+    animation: fadeIn 0.5s ease forwards;
+}
+
+.slide-up {
+    animation: slideUp 0.5s ease forwards;
+}
+
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.1s; }
+.stagger-3 { animation-delay: 0.15s; }
+.stagger-4 { animation-delay: 0.2s; }
+
+.level-up-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: var(--on-accent);
+    padding: 2rem 2.5rem;
+    border-radius: 24px;
+    z-index: 1000;
+    text-align: center;
+    animation: levelUp 2s ease;
+    box-shadow: 0 0 80px rgba(114, 255, 138, 0.55);
+}
+
+.achievement-popup {
+    position: fixed;
+    top: 72px;
+    right: 20px;
+    background: var(--card);
+    border: 1px solid var(--accent-line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    z-index: 1000;
+    animation: slideInRight 0.4s ease;
+    max-width: 300px;
+    box-shadow: var(--shadow-lg);
+}
+
+.xp-float {
+    position: fixed;
+    pointer-events: none;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 14px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    animation: floatUp 1.5s ease-out forwards;
+    z-index: 1000;
+}
+
+.confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    z-index: 999;
+    animation: fall linear forwards;
+}
+
+@keyframes checkPop {
+    0% { transform: scale(0.8); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes levelUp {
+    0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 0;
+    }
+    20% {
+        transform: translate(-50%, -50%) scale(1.2);
+        opacity: 1;
+    }
+    40% {
+        transform: translate(-50%, -50%) scale(1);
+    }
+    80% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1.5);
+        opacity: 0;
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes floatUp {
+    0% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-100px);
+        opacity: 0;
+    }
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(100vh) rotate(360deg);
+    }
+}
