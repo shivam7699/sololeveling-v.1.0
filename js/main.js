@@ -2,7 +2,9 @@ import {
     state,
     loadState,
     getLastBackupDate,
-    setLastBackupDate
+    setLastBackupDate,
+    getSavedTab,
+    saveTab
 } from './core/state.js';
 import { toLocalDateKey } from './core/dates.js';
 import { checkDailyReset } from './features/gamification.js';
@@ -67,6 +69,7 @@ function updateDateTime() {
 
 function switchTab(tab) {
     state.activeTab = tab;
+    saveTab(tab);
     const goalsSection = document.getElementById('goals-section');
     const habitsSection = document.getElementById('habits-section');
     const tabGoals = document.getElementById('tab-goals');
@@ -266,6 +269,7 @@ function init() {
     });
 
     refreshAllViews();
+    switchTab(getSavedTab()); // reopen on the tab that was open last time
     let lastSeenDay = toLocalDateKey();
     setInterval(() => {
         updateDateTime();

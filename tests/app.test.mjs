@@ -4,7 +4,7 @@ import { test, describe, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-    state, loadState, resetAllState, escapeHtml, sanitizeId, saveHabits, savePlayer
+    state, loadState, resetAllState, escapeHtml, sanitizeId, saveHabits, savePlayer, getSavedTab, saveTab
 } from '../js/core/state.js';
 import { toLocalDateKey, getWeekDates, calculateStreak, parseLocalDate } from '../js/core/dates.js';
 import {
@@ -125,6 +125,27 @@ describe('state', () => {
         loadState();
         assert.equal(state.habits[0].id, h.id);
         assert.equal(state.player.xp, 123);
+    });
+    test('selected tab defaults to goals', () => {
+        assert.equal(getSavedTab(), 'goals');
+    });
+    test('selected tab is remembered', () => {
+        saveTab('habits');
+        assert.equal(getSavedTab(), 'habits');
+        saveTab('goals');
+        assert.equal(getSavedTab(), 'goals');
+    });
+    test('invalid saved tab values are ignored', () => {
+        saveTab('habits');
+        saveTab('nonsense');
+        assert.equal(getSavedTab(), 'habits');
+        localStorage.setItem('activeTab', '<script>');
+        assert.equal(getSavedTab(), 'goals');
+    });
+    test('clearing all data keeps the tab preference', () => {
+        saveTab('habits');
+        resetAllState();
+        assert.equal(getSavedTab(), 'habits');
     });
     test('resetAllState wipes storage and memory', () => {
         addHabit({ name: 'x' });

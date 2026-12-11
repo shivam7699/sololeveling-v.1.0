@@ -132,6 +132,27 @@ export function setProfilePhoto(dataUrl) {
     }
 }
 
+const VALID_TABS = ['goals', 'habits'];
+
+/** Last selected tab. This is a UI preference, so "Clear all data" does not reset it. */
+export function getSavedTab() {
+    try {
+        const tab = localStorage.getItem('activeTab');
+        return VALID_TABS.includes(tab) ? tab : 'goals';
+    } catch {
+        return 'goals';
+    }
+}
+
+export function saveTab(tab) {
+    if (!VALID_TABS.includes(tab)) return;
+    try {
+        localStorage.setItem('activeTab', tab);
+    } catch {
+        /* storage unavailable: the tab just won't be remembered */
+    }
+}
+
 export function getLastBackupDate() {
     return localStorage.getItem(STORAGE_KEYS.lastBackupDate);
 }
